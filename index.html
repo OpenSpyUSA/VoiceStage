@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <title>最长的电影 · AI 翻唱 | VoiceStage 声场</title>
+  <meta name="description" content="在线播放《最长的电影》和《黑色幽默》两支 AI 翻唱 MV，或用自己的清唱试试现场 0.6。">
+  <meta property="og:title" content="声场 VoiceStage · AI 翻唱现场">
+  <meta property="og:description" content="《最长的电影》与《黑色幽默》两支 MV，点开即看。">
+  <meta property="og:image" content="https://openspyusa.github.io/VoiceStage/media/movie.jpg">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./player.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9.8 14.2 4.4-4.4M7.5 10.5l-2.4 2.4a4.25 4.25 0 0 0 6 6l2.4-2.4M10.5 7.5l2.4-2.4a4.25 4.25 0 0 1 6 6l-2.4 2.4"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 11v3m5-9v14m5-11v8m5-13v18m5-11v4"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="./icon.svg" alt="" width="38" height="38">声场 <span lang="en">VoiceStage</span></a>
+      <a class="github" href="https://github.com/OpenSpyUSA/VoiceStage" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-label="MV 播放器">
+      <div class="stage">
+        <video playsinline preload="none" poster="./media/movie.jpg" aria-label="最长的电影，AI 翻唱" controls src="./media/movie.mp4"></video>
+        <button class="play" aria-label="播放最长的电影" hidden>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4c0-1 .9-1.5 1.8-1l13 8c.8.5.8 1.5 0 2l-13 8c-.9.5-1.8 0-1.8-1z"/></svg></span>
+        </button>
+      </div>
+      <p id="error" role="alert" hidden>视频暂时无法播放。可以重试，或用下方的高清下载链接。</p>
+      <div class="meta">
+        <div>
+          <div class="eyebrow">AI 翻唱 <i></i> 现场 0.6 <i></i> <span id="duration">00:57</span></div>
+          <h1 aria-live="polite">最长的电影</h1>
+        </div>
+        <div class="actions">
+          <button id="share" hidden><svg aria-hidden="true"><use href="#link"/></svg><span aria-live="polite">复制链接</span></button>
+          <a id="download" href="https://github.com/OpenSpyUSA/VoiceStage/releases/download/v0.1.0/The-Longest-Movie-AI-cover.mp4"><svg aria-hidden="true"><use href="#down"/></svg>高清下载</a>
+        </div>
+      </div>
+      <input id="url" readonly hidden aria-label="播放链接">
+      <div class="credit">人声经 AI 转换 · <a id="credit" target="_blank" rel="noopener noreferrer" href="https://www.bilibili.com/video/BV1D1421k7Qt/">现场画面来源 <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+    </section>
+    <aside>
+      <nav aria-label="演示曲目">
+        <h2>翻唱现场 <span>02</span></h2>
+        <a href="?v=movie" data-id="movie" aria-current="page">
+          <img src="./media/movie.jpg" alt="" width="112" height="68">
+          <div><strong>最长的电影</strong><small>00:57</small></div>
+          <svg aria-hidden="true"><use href="#wave"/></svg>
+        </a>
+        <a href="?v=humor" data-id="humor">
+          <img src="./media/humor.jpg" alt="" width="112" height="68">
+          <div><strong>黑色幽默</strong><small>01:03</small></div>
+          <svg aria-hidden="true"><use href="#wave"/></svg>
+        </a>
+      </nav>
+      <section class="try">
+        <h2>试唱现场 0.6</h2>
+        <p>上传 5–20 秒清唱 WAV，试听并下载变声结果。默认用你的清唱作音色参考，效果会与 MV 不同，也可另传两段参考。</p>
+        <a class="cta" href="https://colab.research.google.com/github/OpenSpyUSA/VoiceStage/blob/main/notebooks/VoiceStage.ipynb" target="_blank" rel="noopener noreferrer">在 Colab 中试唱 <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <small>需登录 Google 并连接 GPU。录音会上传至你的 Colab 运行时，请仅使用已获授权的音频。</small>
+      </section>
+    </aside>
+  </main>
+  <footer class="wrap">本页仅展示 AI 翻唱效果。画面中的艺人未参与本项目或为其代言。歌曲、画面与原始录音的权利归各自权利人所有。</footer>
+</body>
+</html>

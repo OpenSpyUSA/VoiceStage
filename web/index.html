@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>声场 · 翻唱录音室</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/studio.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell row">
+        <img width="34" height="34" src="/icon.svg" alt="" /><strong
+          >声场</strong
+        ><span class="brand">翻唱录音室</span>
+        <div class="grow"></div>
+        <span class="privacy row"><i data-icon="lock"></i>仅在本机</span>
+        <button id="import" data-lock disabled>
+          <i data-icon="import"></i>导入干声
+        </button>
+        <button id="export" class="mint" disabled>
+          <i data-icon="save"></i><span id="exportLabel">导出翻唱</span>
+        </button>
+      </div>
+    </header>
+    <div id="locked" class="shell">正在打开本机曲库…</div>
+    <section id="firstRun" class="shell" aria-labelledby="firstTitle" hidden>
+      <h1 id="firstTitle">导入第一首歌</h1>
+      <p>准备三条起点对齐、时长相同的 WAV 音轨，分别是原曲、伴奏和独唱人声。</p>
+      <p>
+        打开项目中的 <code>docs/import.md</code> 查看导入示例。在项目目录激活虚拟环境后，可用下面的命令查看参数。
+      </p>
+      <code>python tools/import_song.py --help</code>
+      <button id="reloadSongs" class="mint">已导入，刷新曲库</button>
+      <p id="setupNotice" class="note" hidden></p>
+    </section>
+    <main class="shell" hidden>
+      <section class="song row">
+        <div class="art">
+          <svg viewBox="0 0 92 92" aria-hidden="true">
+            <circle fill="#ffe9b9" cx="60" cy="33" r="17" />
+            <path fill="#9cacaf" d="M0 61Q59 43 92 51V92H0Z" />
+            <path fill="#5d8382" d="M0 51q65 4 92 24v17H0Z" />
+            <path fill="#24494e" d="M0 84q46-15 92-18v26H0Z" />
+            <g fill="#fff9dd">
+              <path d="M29 67l3-32 4 32Z" />
+              <path
+                d="M32 35l-6-21 6-5Zm0 0 21-6 5 6Zm0 0 6 21-6 5Zm0 0-21 6-5-6Z"
+              />
+              <circle cx="32" cy="35" r="2.7" />
+            </g>
+          </svg>
+        </div>
+        <div class="title">
+          <div class="row">
+            <h1 id="title"></h1>
+            <label class="drop quiet"
+              ><span>换歌</span><i data-icon="down"></i
+              ><select id="songs" aria-label="切换歌曲" data-lock></select
+            ></label>
+          </div>
+          <div class="row sub">
+            <span id="version"></span><b>·</b><span id="duration"></span><b>·</b
+            ><span id="backingInfo">本地伴奏</span>
+          </div>
+        </div>
+        <div class="grow"></div>
+        <div class="row tools">
+          <div class="stepper row">
+            <button id="lower" aria-label="降半音" disabled data-lock>−</button
+            ><button id="key" data-lock title="伴奏与原唱引导保持原调">
+              <i data-icon="lock"></i><span>原调已锁定</span></button
+            ><button id="raise" aria-label="升半音" disabled data-lock>
+              +
+            </button>
+          </div>
+          <label class="drop"
+            ><i data-icon="flag"></i>段落定位<i data-icon="down"></i
+            ><select id="clips" aria-label="段落定位" data-lock></select
+          ></label>
+        </div>
+      </section>
+      <div class="columns">
+        <div class="left">
+          <section class="card stage">
+            <div class="row legend">
+              <span class="row legendItem"
+                ><b></b><span id="refLabel">目标音高</span
+                ><code id="ref">—</code></span
+              ><span class="row legendItem me"
+                ><b></b>我的原声<code id="mine">—</code></span
+              ><label
+                class="legendItem shifted"
+                id="shiftLegend"
+                title="按每句的移调量平移原声曲线，仅供预览"
+                hidden
+                ><input type="checkbox" id="showShift" checked />移调示意</label
+              >
+              <div class="grow"></div>
+              <button id="lyrics" class="plain" data-lock>
+                <i data-icon="text"></i><span id="lyricsStatus">歌词</span>
+              </button>
+            </div>
+            <div class="words">
+              <div id="cue"></div>
+              <div id="now"></div>
+              <div id="next"></div>
+            </div>
+            <div id="pitchPane">
+              <canvas
+                id="pitch"
+                aria-label="音高轨道，绿色为参考人声，橙色为我的原声。双指横滑浏览，点按定位，拖选补唱片段"
+                title="双指横滑查看前后，点击定位，拖动选择补唱片段"
+              ></canvas>
+              <button id="backToPlayhead" data-lock hidden>回到播放位置</button>
+            </div>
+            <section id="segments" aria-label="分段录制" hidden>
+              <div class="row segmentHeader">
+                <strong>分段录制</strong>
+                <select id="parts" data-lock aria-label="已采用的片段"></select>
+                <span id="segmentState" aria-live="polite"></span>
+                <div class="grow"></div>
+                <button
+                  id="blankSegments"
+                  class="plain"
+                  data-lock
+                  title="保留已存版本，从空白人声轨开始"
+                >
+                  从空白开始
+                </button>
+                <button id="leaveSegments" class="plain" data-lock>
+                  退出分段
+                </button>
+              </div>
+              <div id="segmentReview" class="row" hidden>
+                <button id="replaySegment" data-lock>听这段</button>
+                <button id="replayJoin" class="plain" data-lock>听衔接</button>
+                <button id="retrySegment" data-lock>重录这段</button>
+                <div class="grow"></div>
+                <button id="keepSegment" class="soft" data-lock>
+                  采用并完成
+                </button>
+                <button id="advanceSegment" class="mint" data-lock>
+                  采用并继续
+                </button>
+              </div>
+            </section>
+            <div id="cutBar" hidden>
+              <div class="cutPoint" data-point="start">
+                <button class="plain" data-lock title="用播放位置设为起点">
+                  起点
+                </button>
+                <button data-lock aria-label="起点提前 0.05 秒">−</button>
+                <input
+                  id="cutStart"
+                  aria-label="补唱起点"
+                  title="输入分:秒.百分秒或秒数"
+                  data-lock
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button data-lock aria-label="起点推迟 0.05 秒">+</button>
+              </div>
+              <div class="cutPoint" data-point="end">
+                <button class="plain" data-lock title="用播放位置设为终点">
+                  终点
+                </button>
+                <button data-lock aria-label="终点提前 0.05 秒">−</button>
+                <input
+                  id="cutEnd"
+                  aria-label="补唱终点"
+                  title="输入分:秒.百分秒或秒数"
+                  data-lock
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button data-lock aria-label="终点推迟 0.05 秒">+</button>
+              </div>
+              <label id="manualStop" hidden>
+                <input id="freeEnd" type="checkbox" data-lock />手动停止
+              </label>
+              <div class="row cutActions">
+                <span class="note" id="cutLength"></span>
+                <button
+                  id="joinPreview"
+                  data-lock
+                  class="plain"
+                  title="连同前后各一秒，试听当前版本"
+                >
+                  ▷ 听衔接
+                </button>
+                <button id="cutRecord" data-lock class="soft">补唱选段</button>
+                <button
+                  id="clearCut"
+                  class="plain"
+                  data-lock
+                  aria-label="退出自选片段"
+                  title="回到按句补唱"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <div class="seek row">
+              <time id="clock">00:00</time
+              ><canvas
+                id="wave"
+                role="slider"
+                tabindex="0"
+                aria-label="歌曲进度，左右键调整"
+              ></canvas
+              ><time id="total"></time>
+            </div>
+            <div class="transport row">
+              <button
+                class="plain"
+                id="home"
+                data-lock
+                aria-label="回到开头"
+                title="回到开头"
+              >
+                <i data-icon="back"></i>
+              </button>
+              <button id="play" class="round" data-lock aria-label="播放">
+                <i data-icon="play"></i>
+              </button>
+              <div id="sources" class="row">
+                <button id="originalSource" data-source="original">原曲</button
+                ><button id="backingSource" data-source="backing">伴奏</button
+                ><button data-source="raw">原声</button
+                ><button data-source="voice">变声</button>
+              </div>
+              <div class="grow"></div>
+              <button id="cancelPunch" class="plain" hidden>取消补唱</button>
+              <button id="restartPunch" class="soft" hidden>重录这段</button>
+              <button id="startSegments" class="soft" data-lock>
+                <i data-icon="cut"></i>分段录制
+              </button>
+              <button id="record" class="red"><span></span>录整首</button
+              ><button id="from" data-lock>从这里录</button>
+            </div>
+            <div class="row status">
+              <i data-icon="phones"></i
+              ><span id="status" role="status"
+                >建议戴有线耳机，录音只收麦克风。</span
+              ><meter id="level" hidden min="0" max="1"></meter>
+              <button id="cancelJob" hidden>取消生成</button>
+            </div>
+          </section>
+          <section class="card mix">
+            <div class="row">
+              <h2>声音与混音</h2>
+              <div class="grow"></div>
+              <label class="note" title="整轨调整人声响度，原始文件不变"
+                ><input id="match" type="checkbox" checked />匹配人声音量</label
+              ><button id="reset" class="plain" data-lock>
+                <i data-icon="reset"></i>还原
+              </button>
+            </div>
+            <div class="faders">
+              <label id="musicFader"
+                ><span>伴奏</span
+                ><input
+                  id="music"
+                  type="range"
+                  min="-60"
+                  max="6"
+                  value="-5" /><output></output
+              ></label>
+              <label
+                ><span>原唱引导</span
+                ><input
+                  id="guide"
+                  type="range"
+                  min="-60"
+                  max="3"
+                  value="-60" /><output></output
+              ></label>
+              <label
+                ><span>我的人声</span
+                ><input
+                  id="voice"
+                  type="range"
+                  min="-60"
+                  max="9"
+                  value="0" /><output></output
+              ></label>
+              <label
+                ><span>混响</span
+                ><input
+                  id="reverb"
+                  type="range"
+                  min="0"
+                  max="60"
+                  value="10" /><output></output
+              ></label>
+              <label
+                ><span>人声时差</span
+                ><input
+                  id="offset"
+                  type="range"
+                  min="-500"
+                  max="500"
+                  step="5"
+                  value="0" /><output></output
+              ></label>
+              <div class="note" id="mixNote">
+                人声慢了就往左调，导出不含引导声。
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside>
+          <section class="card phrases">
+            <div class="row">
+              <h2>逐句练唱</h2>
+              <span id="count"></span>
+              <div class="grow"></div>
+              <button class="plain" id="review">只看待复听</button>
+            </div>
+            <div class="row analysis">
+              <span id="summary"></span
+              ><label id="followBox" hidden title="只移动对比曲线，伴奏不变"
+                ><input type="checkbox" id="follow" />曲线随调</label
+              >
+            </div>
+            <div class="row phraseTools" id="phraseTools" hidden>
+              <button id="tune" class="soft" data-lock>
+                <i data-icon="magic"></i>逐句移调
+              </button>
+              <span id="tunedCount" class="note"></span>
+              <div class="grow"></div>
+              <button id="onlyTuned" class="plain" data-lock>只看已调</button>
+            </div>
+            <div id="list"></div>
+            <div class="editor">
+              <div class="row">
+                <strong id="lineLabel"></strong>
+                <button
+                  id="customToggle"
+                  class="plain"
+                  data-lock
+                  aria-pressed="false"
+                  title="在音高图上拖选，可从句中开始"
+                >
+                  <i data-icon="cut"></i><span>自选片段</span>
+                </button>
+                <div class="grow"></div>
+                <button class="plain" id="listen" data-lock>
+                  <i data-icon="ear"></i>听原唱</button
+                ><button class="plain" id="audition" data-lock>听这句</button>
+              </div>
+              <div class="row punchOptions">
+                <label id="lineRangeLabel" for="punchEnd" class="note"
+                  >连唱范围</label
+                >
+                <span id="customSpan" hidden></span>
+                <select
+                  id="punchEnd"
+                  data-lock
+                  aria-label="连唱到哪一句"
+                ></select>
+                <button id="punch" class="soft" data-lock>
+                  <i data-icon="mic"></i><span>录这句</span>
+                </button>
+              </div>
+              <div class="row" id="compareRow" hidden>
+                <span id="diffLabel" class="note"></span>
+                <div class="grow"></div>
+                <button class="plain" id="before" data-lock>▷ 调整前</button>
+                <button class="plain" id="after" data-lock>▷ 调整后</button>
+              </div>
+              <div id="issues"></div>
+              <div class="faders" id="adjust">
+                <label
+                  ><span>本句音量</span
+                  ><input
+                    id="gain"
+                    type="range"
+                    min="-12"
+                    max="12"
+                    step=".5"
+                    value="0" /><output></output
+                ></label>
+                <label
+                  ><span>本句移调</span
+                  ><input
+                    id="shift"
+                    type="range"
+                    min="-12"
+                    max="12"
+                    step=".1"
+                    value="0" /><output></output
+                ></label>
+              </div>
+              <div class="note" id="editHint"></div>
+            </div>
+          </section>
+          <section class="card render">
+            <div class="row">
+              <h2>人声变换</h2>
+              <div class="grow"></div>
+              <span id="modelStatus">本机模型</span>
+            </div>
+            <label class="row"
+              >录音版本<select id="takes" aria-label="录音版本" data-lock></select
+            ></label>
+            <label class="row"
+              >生成模型<select
+                id="preset"
+                aria-label="变声模型"
+                aria-describedby="modelNotice"
+                data-lock
+              ></select
+            ></label>
+            <p id="modelNotice" class="note" role="status" hidden></p>
+            <button id="generate" class="mint">
+              <i data-icon="magic"></i><span>生成变声版</span>
+            </button>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <dialog id="punchReview" aria-labelledby="punchTitle">
+      <div class="row">
+        <h2 id="punchTitle">确认补唱</h2>
+        <div class="grow"></div>
+        <button class="plain" id="discardPunch">放弃这遍</button>
+      </div>
+      <p id="punchExcerpt"></p>
+      <div class="row punchActions">
+        <button id="previewPunch" class="soft">▷ 试听这遍</button>
+        <button
+          id="previewJoin"
+          class="soft"
+          title="试听新补唱与前后各一秒原声的衔接"
+          hidden
+        >
+          ▷ 听衔接
+        </button>
+        <span id="punchDuration" class="note"></span>
+      </div>
+      <p id="punchHint" role="status" class="note"></p>
+      <div class="row punchActions">
+        <button id="redoPunch" autofocus>再唱一次</button>
+        <div class="grow"></div>
+        <button id="keepPunch">只保存</button>
+        <button id="renderPunch" class="mint">保存并生成</button>
+      </div>
+    </dialog>
+    <dialog id="tuner" aria-labelledby="tuneTitle">
+      <div class="row">
+        <h2 id="tuneTitle">逐句移调</h2>
+        <span id="tuneSong" class="note"></span>
+        <div class="grow"></div>
+        <button id="cancelTuning" class="plain" aria-label="取消逐句移调">
+          ✕
+        </button>
+      </div>
+      <p id="tuneIntro"></p>
+      <div class="row pitchActions">
+        <button id="suggestAll" class="soft">填入建议</button>
+        <button id="restoreTuning" class="plain">还原本版</button>
+        <div class="grow"></div>
+        <label class="note"
+          ><input id="recommended" type="checkbox" />只看建议</label
+        >
+      </div>
+      <div class="phraseGrid heading">
+        <span>时间与歌词</span><span>建议</span><span>人声移调（半音）</span>
+      </div>
+      <div id="tuneRows"></div>
+      <div class="row pitchActions">
+        <span id="tuneMessage" role="status" class="note"></span>
+        <div class="grow"></div>
+        <button id="keepTuning" class="mint">应用到草稿</button>
+      </div>
+    </dialog>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <div class="grow"></div>
+        <button id="close" class="plain" aria-label="关闭">✕</button>
+      </div>
+      <p id="explain"></p>
+      <div id="lrcArea">
+        <textarea
+          id="lrc"
+          aria-label="带时间的歌词"
+          spellcheck="false"
+          rows="11"
+        ></textarea
+        ><input id="lrcFile" type="file" accept=".lrc,.txt" />
+      </div>
+      <div id="importArea">
+        <input type="file" id="file" accept=".wav,audio/wav" /><label
+          class="row"
+          >文件起点（秒）<input
+            id="start"
+            type="number"
+            step=".01"
+            min="0"
+            value="0"
+        /></label>
+      </div>
+      <div id="dialogError" role="alert"></div>
+      <button id="confirm" class="mint"></button>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+  </body>
+</html>

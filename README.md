@@ -2,9 +2,19 @@
 
 在 Mac 上录一段、听一段、补唱一句，最后把选好的片段和伴奏混成一首歌。VoiceStage 在浏览器里显示参考人声和麦克风的音高曲线，录音、版本和混音都保存在本机。
 
-[下载现场 0.6 权重](https://github.com/OpenSpyUSA/VoiceStage/releases/download/v0.1.0/live06.safetensors) · [两支 AI 翻唱 MV 与校验值](https://github.com/OpenSpyUSA/VoiceStage/releases/tag/v0.1.0) · [导入自己的歌曲](docs/import.md) · [配置变声引擎](docs/engine.md)
+**在线播放**　[《最长的电影》](https://openspyusa.github.io/VoiceStage/?v=movie)　·　[《黑色幽默》](https://openspyusa.github.io/VoiceStage/?v=humor)　·　[在 Colab 试唱现场 0.6 ↗](https://colab.research.google.com/github/OpenSpyUSA/VoiceStage/blob/main/notebooks/VoiceStage.ipynb)
 
-## 第一次使用
+两支 MV 的演唱音轨经过 AI 转换。画面中的艺人未参与本项目或为其代言。[原始画面来源与高清下载](https://github.com/OpenSpyUSA/VoiceStage/releases/tag/v0.1.0)
+
+[下载现场 0.6 权重](https://github.com/OpenSpyUSA/VoiceStage/releases/download/v0.1.0/live06.safetensors) · [文件校验值](https://github.com/OpenSpyUSA/VoiceStage/releases/tag/v0.1.0) · [导入自己的歌曲](docs/import.md) · [配置变声引擎](docs/engine.md)
+
+## 在线试唱
+
+打开[试唱笔记本](https://colab.research.google.com/github/OpenSpyUSA/VoiceStage/blob/main/notebooks/VoiceStage.ipynb)，登录 Google，选择 GPU 运行时。按顺序运行三个单元，完成安装、上传和转换，随后可直接试听并下载 WAV。首次运行需在云端下载数 GB 依赖和模型，GPU 供应和时长取决于 [Colab 可用资源](https://research.google.com/colaboratory/faq.html)。
+
+只传一段 5 至 20 秒的清唱 WAV 时，程序用这段声音本身作音色参考，听感会与 MV 不同。也可以另传两段已获授权的独唱参考，每段 5 至 15 秒。音频会传到你当前的 Colab 运行时。请勿分享带音频输出的笔记本。用完请下载结果，清除输出并删除运行时。
+
+## 在 Mac 上第一次使用
 
 建议使用 Apple 芯片的 Mac、Python 3.11、有线耳机和桌面版 Chrome。安装原生依赖或使用伴奏移调功能时可能需要 Xcode Command Line Tools。请在项目根目录打开终端。
 

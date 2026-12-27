@@ -31,3 +31,14 @@ python tools/setup_engine.py --check --preset svc_live
 第一条检查基础模型，第二条检查现场模式。省略 `--check` 或改用 `--offline` 效果相同。检查会核对依赖、文件的 SHA-256 和参考时长，歌曲需在曲库中单独确认。检查通过后重新打开录音室。
 
 下载中断时可重跑 `--download` 补齐缺失文件。若提示版本或校验不符，先把提示中的文件或模型缓存目录移到别处备份，再重试。离线迁移时请完整复制 `models/yingmusic_svc/`，保留 `checkpoints/` 下的相对符号链接和缓存目录结构。
+
+## 单段转换
+
+也可直接[在 Colab 中试用](https://colab.research.google.com/github/OpenSpyUSA/VoiceStage/blob/main/notebooks/VoiceStage.ipynb)。Colab 会下载引擎及现场 0.6 权重，上传的音频由你的云端运行时处理。需要完全在本机推理时，安装上面的引擎与现场权重后，可用下列命令直接转换一个片段。
+
+```sh
+python tools/convert_clip.py --source song.wav --output result.wav
+python tools/convert_clip.py --source song.wav --ref-a a.wav --ref-b b.wav --output other.wav
+```
+
+第一条使用 5 至 20 秒的清唱本身作为音色参考。第二条接受 1 至 20 秒的清唱和两段各 5 至 15 秒的授权人声参考。输入均为 WAV，每个文件最多 40 MB。程序使用临时参考，不读取或改写本机的 `prompts/`，也不会覆盖已有输出。

@@ -55,10 +55,10 @@ def _load():
     return svc, svc._load_yingmusic_bundle()
 
 
-def _recipe(preset):
+def _recipe(preset, *, prompts=None):
     recipe = []
     for filename, weight in PRESETS[preset].references:
-        path = ENGINE / "prompts" / filename
+        path = (ENGINE / "prompts" if prompts is None else prompts) / filename
         if not path.is_file():
             raise FileNotFoundError(f"缺少本机音色参考 {filename}")
         recipe.append((str(path), weight))
@@ -303,7 +303,7 @@ def _preserve(wave, basis, spans):
             prior.read(out=wave[last:])
 
 
-def _run(job, notify):
+def _run(job, notify, *, prompts=None):
     source = Path(job["source"])
     output = Path(job["output"])
     basis = job["basis"]
@@ -319,7 +319,7 @@ def _run(job, notify):
     if not windows:
         wave = np.zeros(n, dtype=np.float32)
     else:
-        recipe = _recipe(job["preset"])
+        recipe = _recipe(job["preset"], prompts=prompts)
         import torch
 
         with torch.inference_mode(), sf.SoundFile(source) as reader:

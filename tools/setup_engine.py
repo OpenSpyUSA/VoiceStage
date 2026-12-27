@@ -33,7 +33,8 @@ PYTHON_MODULES = (
     "parselmouth",
 )
 SOURCE_REV = "4974a80c6044c4557059548409379f6365129f88"
-SOURCE_URL = "https://api.github.com/repos/GiantAILab/YingMusic-SVC/contents/"
+SOURCE_URL = "https://raw.githubusercontent.com/GiantAILab/YingMusic-SVC/"
+SOURCE_API = "https://api.github.com/repos/GiantAILab/YingMusic-SVC/contents/"
 SOURCES = {
     "LICENSE.txt": "ed2dd0b2f167db4266b9c18767c7dba5c9e780f11f06f884fb0cf6165d9342a4",
     "configs/YingMusic-SVC.yml": "8e12dfa7d2e5ebf3cd8602ff9d20c03399d3f165d384018980de4675077e9b09",
@@ -182,12 +183,16 @@ def _download(engine):
         path = engine / name
         if not path.exists():
             print(f"获取 {name}", flush=True)
-            request = Request(
-                f"{SOURCE_URL}{name}?ref={SOURCE_REV}",
-                headers={"Accept": "application/vnd.github.raw+json"},
-            )
-            with urlopen(request, timeout=45) as response:
-                data = response.read(1024 * 1024)
+            try:
+                with urlopen(f"{SOURCE_URL}{SOURCE_REV}/{name}", timeout=15) as response:
+                    data = response.read(1024 * 1024)
+            except (HTTPException, OSError):
+                request = Request(
+                    f"{SOURCE_API}{name}?ref={SOURCE_REV}",
+                    headers={"Accept": "application/vnd.github.raw+json"},
+                )
+                with urlopen(request, timeout=45) as response:
+                    data = response.read(1024 * 1024)
             if hashlib.sha256(data).hexdigest() != checksum:
                 raise ValueError(f"上游内容校验失败 {name}")
             path.parent.mkdir(parents=True, exist_ok=True)
